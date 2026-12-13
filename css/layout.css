@@ -1,11 +1,4 @@
 /* Page structure: header, status bar, setup and chat screens */
-
-/* Stops pull-to-refresh on the page and in the chat log */
-html,
-body {
-  overscroll-behavior-y: none;
-}
-
 .app {
   display: flex;
   flex-direction: column;
@@ -76,7 +69,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  overscroll-behavior: contain;
 }
 
 .chat-head {
@@ -95,7 +87,6 @@ body {
   flex: 1;
   min-height: 320px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 12px;
   background: rgba(255, 255, 255, 0.6);

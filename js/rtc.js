@@ -7,8 +7,6 @@
 
   const ICE_TIMEOUT_MS = 8000;
   const RTC_CONFIG = { iceServers: [] }; // local network only, no STUN/TURN
-  const LEAVE_SIGNAL = '\u0001LOCALCHAT_LEAVE'; // control text users cannot type
-
 
   let pc = null;
   let channel = null;
@@ -16,8 +14,7 @@
     onState: () => {},
     onOpen: () => {},
     onClose: () => {},
-    onMessage: () => {},
-    onPeerLeft: () => {}
+    onMessage: () => {}
   };
 
   function setCallbacks(cb) {
@@ -85,12 +82,7 @@
     ch.onclose = () => {
       if (channel === ch) callbacks.onClose();
     };
-    ch.onmessage = e => {
-  const data = String(e.data);
-  if (data === LEAVE_SIGNAL) return callbacks.onPeerLeft();
-  callbacks.onMessage(data);
-};
-
+    ch.onmessage = e => callbacks.onMessage(String(e.data));
   }
 
   function createConnection() {
@@ -154,11 +146,6 @@
     channel.send(text);
     return true;
   }
-  function sendLeave() {
-  if (!isOpen()) return;
-  try { channel.send(LEAVE_SIGNAL); } catch (e) { /* channel already closing */ }
-}
-
 
   function isOpen() {
     return !!channel && channel.readyState === 'open';
@@ -173,7 +160,6 @@
     connect,
     send,
     isOpen,
-    sendLeave,
     close: closeConnection
   };
 })();

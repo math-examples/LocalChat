@@ -1,6 +1,5 @@
 /* js/ui.js
- * Screen logic: buttons, status messages, chat log, language refresh,
- * and keeping the screen awake while a chat is open.
+ * Screen logic: buttons, status messages, chat log and language refresh.
  */
 (() => {
   'use strict';
@@ -14,7 +13,7 @@
     'makeInvite', 'invite', 'copyInvite',
     'inviteIn', 'makeReply', 'reply', 'copyReply',
     'replyIn', 'connect',
-    'setup', 'chat', 'log', 'composer', 'msg', 'send', 'leave'
+    'setup', 'chat', 'log', 'composer', 'msg', 'leave'
   ];
   const els = {};
 
@@ -34,7 +33,6 @@
 
   let statusState = { key: 'stIdle', vars: null, tone: 'idle' };
   let messages = [];
-  let wakeLock = null;
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -71,32 +69,6 @@
       }
     };
   }
-
-  // ---- Screen wake lock: keeps the phone screen on during a chat ----
-
-  async function requestWakeLock() {
-    if (!('wakeLock' in navigator)) return;
-    if (wakeLock || document.visibilityState !== 'visible' || !rtc.isOpen()) return;
-    try {
-      const lock = await navigator.wakeLock.request('screen');
-      wakeLock = lock;
-      lock.addEventListener('release', () => {
-        // The system can release the lock (for example when the page is hidden)
-        if (wakeLock === lock) wakeLock = null;
-      });
-    } catch (e) {
-      wakeLock = null; // not allowed or not supported; the chat still works
-    }
-  }
-
-  function releaseWakeLock() {
-    if (!wakeLock) return;
-    const lock = wakeLock;
-    wakeLock = null;
-    lock.release().catch(() => {});
-  }
-
-  // ---- Messages and chat log ----
 
   function addMessage(who, text) {
     messages.push({ type: 'msg', who, text, time: new Date() });
@@ -142,20 +114,13 @@
     els.setup.classList.toggle('hidden', show);
   }
 
-  function setComposerEnabled(on) {
-    els.msg.disabled = !on;
-    els.send.disabled = !on;
-  }
-
   function resetUi() {
-    releaseWakeLock();
     els.invite.value = '';
     els.inviteIn.value = '';
     els.reply.value = '';
     els.replyIn.value = '';
     els.msg.value = '';
     messages = [];
-    setComposerEnabled(true);
     showChat(false);
     renderLog();
   }
@@ -177,8 +142,6 @@
       return setStatus('stCopyFailed', null, 'error');
     }
   }
-
-  // ---- Button handlers ----
 
   const onMakeInvite = guard(async () => {
     els.invite.value = '';
@@ -222,14 +185,11 @@
     setStatus('stLeft', null, 'idle');
   }
 
-  function onRtcState(state) {
-    if (rtc.isOpen() && state === 'connecting') return;
-    const entry = STATE_STATUS[state];
-    if (entry) setStatus(entry[0], null, entry[1]);
-    if (state === 'disconnected' || state === 'failed' || state === 'closed') {
-      releaseWakeLock();
-    }
-  }
+function onRtcState(state) {
+  if (rtc.isOpen() && state === 'connecting') return;
+  const entry = STATE_STATUS[state];
+  if (entry) setStatus(entry[0], null, entry[1]);
+}
 
   function bindEvents() {
     els.langToggle.addEventListener('click', () => i18n.toggle());
@@ -240,20 +200,6 @@
     els.connect.addEventListener('click', onConnect);
     els.composer.addEventListener('submit', onSend);
     els.leave.addEventListener('click', onLeave);
-
-    // Tell the other person when this page is closing or refreshing
-    window.addEventListener('pagehide', () => rtc.sendLeave());
-    window.addEventListener('beforeunload', e => {
-      if (rtc.isOpen()) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
-
-    // The system drops the wake lock when the page is hidden, so request it again on return
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') requestWakeLock();
-    });
   }
 
   function init() {
@@ -262,24 +208,13 @@
     rtc.setCallbacks({
       onState: onRtcState,
       onOpen: () => {
-        setComposerEnabled(true);
         showChat(true);
         setStatus('stConnected', null, 'ok');
         addSystem('sysConnected');
-        requestWakeLock();
       },
       onClose: () => {
-        releaseWakeLock();
-        setComposerEnabled(false);
         setStatus('stClosed', null, 'error');
         addSystem('sysDisconnected');
-      },
-      onPeerLeft: () => {
-        rtc.close();
-        releaseWakeLock();
-        setComposerEnabled(false);
-        setStatus('stPeerLeft', null, 'error');
-        addSystem('sysPeerLeft');
       },
       onMessage: text => addMessage('peer', text)
     });
