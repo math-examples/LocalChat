@@ -60,7 +60,9 @@
       stInvalidCode: 'That code is not valid. Check it and try again.',
       stUnsupported: 'This browser does not support the required features. Please update it.',
       stError: 'Error: {message}',
-      stLeft: 'You left the chat.'
+      stLeft: 'You left the chat.',
+      stPeerLeft: 'The other person left the chat.',
+sysPeerLeft: 'The other person left. Tap Leave to start a new connection.'
     },
     zh: {
       pageTitle: '近语 · 私密聊天',
@@ -112,7 +114,9 @@
       stInvalidCode: '代码无效，请检查后重试。',
       stUnsupported: '当前浏览器不支持所需功能，请更新浏览器。',
       stError: '出错：{message}',
-      stLeft: '你已离开聊天。'
+      stLeft: '你已离开聊天。',
+      stPeerLeft: '对方已离开聊天。',
+sysPeerLeft: '对方已离开，请点击“离开”重新建立连接。'
     }
   };
 
