@@ -1,0 +1,56 @@
+/* Design tokens, reset and typography */
+:root {
+  --bg: #fbf7fd;
+  --bg-soft: #f4eefb;
+  --surface: #ffffff;
+  --text: #2b2236;
+  --text-soft: #6f6480;
+  --border: #ece4f3;
+  --primary-1: #ff7ea6;
+  --primary-2: #a77cff;
+  --primary-grad: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+  --ok: #2fb67c;
+  --busy: #a77cff;
+  --error: #e0526b;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --shadow: 0 8px 24px rgba(120, 80, 160, 0.08);
+  --font: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei",
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% 0%, rgba(255, 126, 166, 0.12), transparent 40%),
+    radial-gradient(circle at 100% 20%, rgba(167, 124, 255, 0.14), transparent 45%),
+    var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 20px; font-weight: 700; }
+h2 { font-size: 17px; font-weight: 650; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Inputs must be 16px or larger, otherwise iPhone Safari zooms in on focus */
+input, textarea { font-size: 16px; }
+
+.hidden { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid rgba(167, 124, 255, 0.45);
+  outline-offset: 2px;
+}

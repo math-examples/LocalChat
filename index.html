@@ -1,172 +1,105 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Two-Person Chat</title>
-<style>
-  body { font-family: sans-serif; font-size: 17px; max-width: 520px; margin: 0 auto; padding: 12px; }
-  h2 { margin: 8px 0; }
-  h3 { margin: 18px 0 6px; }
-  textarea { width: 100%; height: 110px; font-size: 13px; font-family: monospace; box-sizing: border-box; }
-  button { font-size: 17px; padding: 12px; width: 100%; margin: 4px 0; box-sizing: border-box; }
-  #status { padding: 10px; background: #eef; border-radius: 6px; margin: 10px 0; }
-  #log { height: 260px; overflow-y: auto; border: 1px solid #ccc; border-radius: 6px; padding: 8px; margin-top: 8px; }
-  .me { color: #060; }
-  .row { display: flex; gap: 6px; margin-top: 8px; }
-  .row input { flex: 1; font-size: 17px; padding: 10px; }
-  .row button { width: auto; }
-  .hidden { display: none; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf7fd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LocalChat">
+  <title>LocalChat · 近语</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
+  <div class="app">
 
-<h2>Two-person chat</h2>
-<div id="status">Not connected</div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true" data-i18n="logo">LC</div>
+        <div class="brand-text">
+          <h1 data-i18n="appName">LocalChat</h1>
+          <p class="brand-tag" data-i18n="tagline">Private chat on your local network</p>
+        </div>
+      </div>
+      <button type="button" id="langToggle" class="lang-btn" data-i18n="langToggle">中文</button>
+    </header>
 
-<h3>A. You start</h3>
-<button id="makeInvite">1. Create invite code</button>
-<textarea id="invite" readonly placeholder="Invite code appears here"></textarea>
-<button id="copyInvite">Copy invite code</button>
+    <div class="status-bar">
+      <div id="status" class="status" data-tone="idle" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText"></span>
+      </div>
+    </div>
 
-<h3>B. Other person</h3>
-<textarea id="inviteIn" placeholder="Paste invite code here"></textarea>
-<button id="makeReply">2. Create reply code</button>
-<textarea id="reply" readonly placeholder="Reply code appears here"></textarea>
-<button id="copyReply">Copy reply code</button>
+    <main class="content">
 
-<h3>C. Back to you</h3>
-<textarea id="replyIn" placeholder="Paste reply code here"></textarea>
-<button id="connect">3. Connect</button>
+      <section id="setup" class="setup">
+        <p class="intro" data-i18n="intro">Connect two phones on the same Wi-Fi. Messages travel directly between your devices, with no server and no account.</p>
 
-<div id="chat" class="hidden">
-  <h3>Chat</h3>
-  <div id="log"></div>
-  <div class="row">
-    <input id="msg" placeholder="Message">
-    <button id="send">Send</button>
+        <article class="card">
+          <header class="step-head">
+            <span class="step-no" aria-hidden="true">1</span>
+            <div>
+              <h2 data-i18n="step1Title">Create an invite</h2>
+              <p data-i18n="step1Desc">You start. Copy the code and send it to your friend.</p>
+            </div>
+          </header>
+          <button type="button" id="makeInvite" class="btn btn-primary" data-i18n="createInvite">Create invite code</button>
+          <textarea id="invite" class="code-box" rows="4" readonly data-i18n-placeholder="invitePh"></textarea>
+          <button type="button" id="copyInvite" class="btn btn-ghost" data-i18n="copy">Copy code</button>
+        </article>
+
+        <article class="card">
+          <header class="step-head">
+            <span class="step-no" aria-hidden="true">2</span>
+            <div>
+              <h2 data-i18n="step2Title">Join and reply</h2>
+              <p data-i18n="step2Desc">Your friend pastes the invite and sends back a reply code.</p>
+            </div>
+          </header>
+          <textarea id="inviteIn" class="code-box code-input" rows="4" data-i18n-placeholder="pasteInvitePh"></textarea>
+          <button type="button" id="makeReply" class="btn btn-primary" data-i18n="createReply">Create reply code</button>
+          <textarea id="reply" class="code-box" rows="4" readonly data-i18n-placeholder="replyPh"></textarea>
+          <button type="button" id="copyReply" class="btn btn-ghost" data-i18n="copy">Copy code</button>
+        </article>
+
+        <article class="card">
+          <header class="step-head">
+            <span class="step-no" aria-hidden="true">3</span>
+            <div>
+              <h2 data-i18n="step3Title">Connect</h2>
+              <p data-i18n="step3Desc">Paste the reply code here to start chatting.</p>
+            </div>
+          </header>
+          <textarea id="replyIn" class="code-box code-input" rows="4" data-i18n-placeholder="pasteReplyPh"></textarea>
+          <button type="button" id="connect" class="btn btn-primary" data-i18n="connect">Connect</button>
+        </article>
+      </section>
+
+      <section id="chat" class="chat hidden">
+        <div class="chat-head">
+          <div>
+            <h2 data-i18n="chatTitle">Chat</h2>
+            <p class="chat-sub" data-i18n="chatSub">Messages stay between your two devices.</p>
+          </div>
+          <button type="button" id="leave" class="btn btn-ghost btn-small" data-i18n="leave">Leave</button>
+        </div>
+
+        <div id="log" class="log" aria-live="polite"></div>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <input id="msg" class="msg-input" type="text" maxlength="2000" enterkeyhint="send" data-i18n-placeholder="messagePh">
+          <button type="submit" id="send" class="btn btn-primary btn-send" data-i18n="send">Send</button>
+        </form>
+      </section>
+
+    </main>
   </div>
-</div>
 
-<script>
-  const $ = id => document.getElementById(id);
-  // Empty list: no STUN/TURN servers, so only the local network is used.
-  const config = { iceServers: [] };
-  let pc = null, ch = null;
-
-  function status(text) { $('status').textContent = text; }
-
-  function log(text, cls = '') {
-    const d = document.createElement('div');
-    d.className = cls;
-    d.textContent = text;
-    $('log').appendChild(d);
-    $('log').scrollTop = $('log').scrollHeight;
-  }
-
-  function newConnection() {
-    pc = new RTCPeerConnection(config);
-    pc.onconnectionstatechange = () => {
-      status('Status: ' + pc.connectionState);
-      if (pc.connectionState === 'connected') $('chat').classList.remove('hidden');
-    };
-    pc.ondatachannel = e => useChannel(e.channel);
-  }
-
-  function useChannel(c) {
-    ch = c;
-    ch.onopen = () => { status('Connected'); $('chat').classList.remove('hidden'); };
-    ch.onmessage = e => log('Other: ' + e.data);
-  }
-
-  // Wait until all local network addresses are collected, so the code is complete.
-  function waitForIce() {
-    return new Promise(resolve => {
-      if (pc.iceGatheringState === 'complete') return resolve();
-      pc.onicegatheringstatechange = () => {
-        if (pc.iceGatheringState === 'complete') resolve();
-      };
-    });
-  }
-
-  // Compress or decompress bytes using the browser's built-in deflate
-  async function transform(bytes, compress) {
-    const Stream = compress ? CompressionStream : DecompressionStream;
-    const stream = new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-  }
-
-  // Connection description -> short text code
-  async function encode(desc) {
-    const packed = await transform(new TextEncoder().encode(JSON.stringify(desc)), true);
-    let binary = '';
-    packed.forEach(b => binary += String.fromCharCode(b));
-    return btoa(binary);
-  }
-
-  // Short text code -> connection description
-  async function decode(code) {
-    const binary = atob(code.trim());
-    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
-    const raw = await transform(bytes, false);
-    return JSON.parse(new TextDecoder().decode(raw));
-  }
-
-  // Shows errors on screen instead of failing silently
-  const safe = fn => async () => {
-    try { await fn(); } catch (e) { status('Error: ' + e.message); }
-  };
-
-  async function copy(id) {
-    const text = $(id).value;
-    if (!text) return status('Nothing to copy yet.');
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (e) {
-      // Fallback for browsers that block the clipboard API on local pages
-      $(id).select();
-      document.execCommand('copy');
-    }
-    status('Copied (' + text.length + ' characters). Send it to the other person.');
-  }
-
-  $('makeInvite').onclick = safe(async () => {
-    newConnection();
-    useChannel(pc.createDataChannel('chat'));
-    await pc.setLocalDescription(await pc.createOffer());
-    await waitForIce();
-    $('invite').value = await encode(pc.localDescription);
-    status('Invite created (' + $('invite').value.length + ' characters). Copy it and send it.');
-  });
-  $('copyInvite').onclick = () => copy('invite');
-
-  $('makeReply').onclick = safe(async () => {
-    if (!$('inviteIn').value.trim()) return status('Paste the invite code first.');
-    newConnection();
-    await pc.setRemoteDescription(await decode($('inviteIn').value));
-    await pc.setLocalDescription(await pc.createAnswer());
-    await waitForIce();
-    $('reply').value = await encode(pc.localDescription);
-    status('Reply created (' + $('reply').value.length + ' characters). Copy it and send it back.');
-  });
-  $('copyReply').onclick = () => copy('reply');
-
-  $('connect').onclick = safe(async () => {
-    if (!pc) return status('Create an invite code first.');
-    if (!$('replyIn').value.trim()) return status('Paste the reply code first.');
-    await pc.setRemoteDescription(await decode($('replyIn').value));
-    status('Connecting...');
-  });
-
-  function send() {
-    const text = $('msg').value.trim();
-    if (!text || !ch || ch.readyState !== 'open') return;
-    ch.send(text);
-    log('Me: ' + text, 'me');
-    $('msg').value = '';
-  }
-  $('send').onclick = send;
-  $('msg').onkeydown = e => { if (e.key === 'Enter') send(); };
-</script>
+  <script src="js/i18n.js"></script>
+  <script src="js/rtc.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
